@@ -8,3 +8,6 @@ E-006,baseline,NOT CAPTURED,curl Kestra base URL,baseline-*/http-status.txt,Reco
 E-007,baseline,NOT CAPTURED,docker compose logs --tail=100,baseline-*/startup.log,Review and redact before sharing
 E-008,baseline,NOT CAPTURED,sha256sum baseline/docker-compose.yml,baseline-*/compose-sha256.txt,Record exact tested Compose file
 E-009,baseline,NOT CAPTURED,VirtualBox/VMware network settings screenshot,evidence/hypervisor-network.png,Show NAT disabled, no port forwards, and Host-only/Internal mode
+E-010,baseline,NOT CAPTURED,Save flow security_test in namespace lab.security,baseline/test-flow.yml,Confirm saved UI source matches repository YAML
+E-011,baseline,NOT CAPTURED,Execute security_test and inspect execution/task logs,evidence/flow-test-02-successful-execution.png,Show SUCCESS and Security lab test log; record execution ID in notes
+E-012,baseline,NOT CAPTURED,Filter/search flow by lab.security or security_test,evidence/flow-test-03-flow-search.png,Show saved flow discoverable in Kestra UI

@@ -105,7 +105,27 @@ sudo bash evidence/capture-baseline.sh
 
 Review captured logs and redact credentials, tokens, or test data before sharing them. Do not capture or commit `.env` or raw `docker inspect` environment output.
 
-## 5. Stop, reset, and handoff
+## 5. Create and run the test flow
+
+The flow file for this step is [`test-flow.yml`](test-flow.yml). It has a unique ID, the `lab.security` namespace, and one core Log task. It emits only the text `Security lab test`; it does not run shell commands or call external systems. The Log task type and required `id`, `namespace`, and `tasks` fields follow the Kestra flow format.
+
+1. Make sure the baseline is running and open Kestra at `http://127.0.0.1:8080/` from inside the VM. If Burp/browser is on the host, use `http://<VM-Host-only-IP>:8080/`.
+2. Sign in with the dedicated lab test account. Do not use a personal or production account.
+3. Open **Flows → Create**. In the flow editor, choose **Flow Code** and paste the contents of `baseline/test-flow.yml`. Set namespace to `lab.security` and confirm flow ID `security_test`. Save the flow. In the open-source UI, the namespace appears in the Namespaces view after the flow is created if it did not already exist.
+4. Open the saved `security_test` flow and select **Execute**. There are no inputs to provide. Wait for the execution to finish.
+5. Open that execution from the flow's **Executions** tab or the global Executions page. Confirm overall state `SUCCESS`, task `log_message` state `SUCCESS`, and the log entry `Security lab test`.
+6. Return to the Flows page, filter by namespace `lab.security` or search for `security_test`, and confirm the flow appears. Open it again and verify its saved source matches `test-flow.yml`.
+7. If the UI changes formatting or defaults, use **Export flow** and save the exported YAML as `baseline/test-flow.yml` so the repository reflects the actual saved flow. Record the execution ID, run time, state, and screenshot names in [`flow-test-notes-template.md`](../evidence/flow-test-notes-template.md).
+
+Capture at least one screenshot of the successful execution with the task log visible. Also capture the flow in its namespace or the filtered flow list. Save screenshots in `evidence/` as:
+
+- `flow-test-01-saved-flow.png`
+- `flow-test-02-successful-execution.png`
+- `flow-test-03-flow-search.png`
+
+Keep the execution ID and result visible, but do not include passwords, browser cookies, or authorization tokens in screenshots. Mark the 1.2 rows in `evidence/manifest.csv` as `CAPTURED` only after the actual UI run and screenshots are saved.
+
+## 6. Stop, reset, and handoff
 
 Stop the containers while preserving volumes:
 
@@ -119,4 +139,4 @@ To remove the lab database and Kestra data before a fresh run, use this only in 
 sudo docker compose down --volumes
 ```
 
-The baseline handoff to Persons 2 and 3 should include this Compose file, `.env.example`, the advisory references, image digests, VM/engine versions, network mode, container status, and startup observations. Keep actual test outcomes marked `NOT CAPTURED` until collected on the VM. CVE validation and execution-context attribution belong in Person 1's later validation steps.
+The baseline handoff to Persons 2 and 3 should include this Compose file, `.env.example`, `test-flow.yml`, the advisory references, image digests, VM/engine versions, network mode, container status, and startup observations. Keep actual runtime outcomes marked `NOT CAPTURED` until collected on the VM. CVE validation and execution-context attribution belong in Person 1's later validation steps.

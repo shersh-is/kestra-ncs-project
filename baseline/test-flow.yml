@@ -1,0 +1,6 @@
+id: security_test
+namespace: lab.security
+tasks:
+  - id: log_message
+    type: io.kestra.plugin.core.log.Log
+    message: "Security lab test"
