@@ -1,0 +1,10 @@
+evidence_id,configuration,status,source_or_command,output_path,notes
+E-001,baseline,NOT CAPTURED,cat /etc/os-release and uname -a,baseline-*/platform.txt,Record Ubuntu release and kernel
+E-002,baseline,NOT CAPTURED,docker version and docker compose version,baseline-*/runtime-versions.txt,Record client and server versions
+E-003,baseline,NOT CAPTURED,docker image inspect for Compose images,baseline-*/image-identities.txt,Record image IDs and RepoDigests; redact no secrets needed
+E-004,baseline,NOT CAPTURED,ip -brief -4 addr and ip route,baseline-*/network.txt,Confirm Host-only/Internal mode and no internet default route
+E-005,baseline,NOT CAPTURED,docker compose ps and pg_isready,baseline-*/service-status.txt,Record container state and PostgreSQL readiness
+E-006,baseline,NOT CAPTURED,curl Kestra base URL,baseline-*/http-status.txt,Record HTTP status and URL/bind mode
+E-007,baseline,NOT CAPTURED,docker compose logs --tail=100,baseline-*/startup.log,Review and redact before sharing
+E-008,baseline,NOT CAPTURED,sha256sum baseline/docker-compose.yml,baseline-*/compose-sha256.txt,Record exact tested Compose file
+E-009,baseline,NOT CAPTURED,VirtualBox/VMware network settings screenshot,evidence/hypervisor-network.png,Show NAT disabled, no port forwards, and Host-only/Internal mode

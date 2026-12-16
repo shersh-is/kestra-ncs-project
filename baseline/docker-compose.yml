@@ -1,0 +1,71 @@
+name: kestra-cve-2026-34612-baseline
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:18}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kestra}
+      POSTGRES_USER: ${POSTGRES_USER:-kestra}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in baseline/.env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+    networks:
+      - lab
+
+  kestra:
+    image: kestra/kestra:v1.3.6
+    command: server standalone
+    # Kept to represent the upstream development Compose baseline.
+    # This socket is the Docker daemon inside the disposable Linux VM.
+    user: "root"
+    stop_grace_period: 6m
+    volumes:
+      - kestra-data:/app/storage
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/kestra-wd:/tmp/kestra-wd
+    environment:
+      KESTRA_CONFIGURATION: |
+        datasources:
+          postgres:
+            url: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-kestra}
+            driverClassName: org.postgresql.Driver
+            username: ${POSTGRES_USER:-kestra}
+            password: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in baseline/.env}
+        kestra:
+          repository:
+            type: postgres
+          storage:
+            type: local
+            local:
+              base-path: "/app/storage"
+          queue:
+            type: postgres
+          tasks:
+            tmp-dir:
+              path: /tmp/kestra-wd/tmp
+          url: http://localhost:8080/
+    ports:
+      # Loopback keeps the service local to the VM by default. For Burp on
+      # the host, set KESTRA_BIND_ADDRESS in .env to the VM's Host-only IP.
+      - "${KESTRA_BIND_ADDRESS:-127.0.0.1}:8080:8080"
+      - "${KESTRA_BIND_ADDRESS:-127.0.0.1}:8081:8081"
+    depends_on:
+      postgres:
+        condition: service_started
+    networks:
+      - lab
+
+volumes:
+  postgres-data:
+  kestra-data:
+
+networks:
+  lab:
+    # This keeps container egress disabled while preserving Kestra-to-Postgres
+    # traffic. The published Kestra ports are bound separately above.
+    internal: true
