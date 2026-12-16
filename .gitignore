@@ -1,1 +1,5 @@
 baseline/.env
+
+# Hardening local files
+hardened/.env
+evidence/hardening/raw/
