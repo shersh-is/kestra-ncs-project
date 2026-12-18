@@ -8,7 +8,7 @@ This file is derived from the upstream Compose file at the `v1.3.6` tag. The ups
 
 ## Lab boundary
 
-- Run this stack only in a disposable Ubuntu Server 24.04 LTS VM (recommended: 4 vCPU, 8 GB RAM, 40–50 GB disk).
+- Run this stack only in a disposable Ubuntu 24.04 LTS VM (recommended: 4 vCPU, 8 GB RAM, 40–50 GB disk).
 - Use VirtualBox/VMware NAT only while installing packages and pulling images. Keep port forwarding empty and do not start this stack while NAT is attached.
 - Before experiments, detach NAT. Use Host-only networking when Burp runs on the host, or an Internal Network when the client is another lab VM. Do not use Bridged networking.
 - The Compose network is `internal: true`; Kestra and PostgreSQL can communicate with each other, while containers have no external gateway.
@@ -115,15 +115,7 @@ The flow file for this step is [`test-flow.yml`](test-flow.yml). It has a unique
 4. Open the saved `security_test` flow and select **Execute**. There are no inputs to provide. Wait for the execution to finish.
 5. Open that execution from the flow's **Executions** tab or the global Executions page. Confirm overall state `SUCCESS`, task `log_message` state `SUCCESS`, and the log entry `Security lab test`.
 6. Return to the Flows page, filter by namespace `lab.security` or search for `security_test`, and confirm the flow appears. Open it again and verify its saved source matches `test-flow.yml`.
-7. If the UI changes formatting or defaults, use **Export flow** and save the exported YAML as `baseline/test-flow.yml` so the repository reflects the actual saved flow. Record the execution ID, run time, state, and screenshot names in [`flow-test-notes-template.md`](../evidence/flow-test-notes-template.md).
-
-Capture at least one screenshot of the successful execution with the task log visible. Also capture the flow in its namespace or the filtered flow list. Save screenshots in `evidence/` as:
-
-- `flow-test-01-saved-flow.png`
-- `flow-test-02-successful-execution.png`
-- `flow-test-03-flow-search.png`
-
-Keep the execution ID and result visible, but do not include passwords, browser cookies, or authorization tokens in screenshots. Mark the 1.2 rows in `evidence/manifest.csv` as `CAPTURED` only after the actual UI run and screenshots are saved.
+7. If the UI changes formatting or defaults, use **Export flow** and save the exported YAML as `baseline/test-flow.yml` so the repository reflects the actual saved flow.
 
 ## 6. Stop, reset, and handoff
 
@@ -138,5 +130,3 @@ To remove the lab database and Kestra data before a fresh run, use this only in 
 ```bash
 sudo docker compose down --volumes
 ```
-
-The baseline handoff to Persons 2 and 3 should include this Compose file, `.env.example`, `test-flow.yml`, the advisory references, image digests, VM/engine versions, network mode, container status, and startup observations. Keep actual runtime outcomes marked `NOT CAPTURED` until collected on the VM. CVE validation and execution-context attribution belong in Person 1's later validation steps.
