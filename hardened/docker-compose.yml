@@ -1,0 +1,94 @@
+name: kestra-cve-2026-34612-hardened
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:18}
+    environment:
+      POSTGRES_DB: kestra
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Required}
+      KESTRA_DB_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./init/01-create-app-role.sh:/docker-entrypoint-initdb.d/01-create-app-role.sh:ro
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kestra"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - lab
+
+  storage-init:
+    image: kestra/kestra:v1.3.6
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "chown 1000:1000 /app/storage && chmod 750 /app/storage"
+    volumes:
+      - kestra-data:/app/storage
+    network_mode: none
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - FOWNER
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  kestra:
+    image: kestra/kestra:v1.3.6
+    command: server standalone
+    user: "1000:1000"
+    stop_grace_period: 6m
+    privileged: false
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - kestra-data:/app/storage
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777
+      - /app/confs:rw,nosuid,nodev,noexec,uid=1000,gid=1000,mode=0700
+    environment:
+      KESTRA_CONFIGURATION: |
+        datasources:
+          postgres:
+            url: jdbc:postgresql://postgres:5432/kestra
+            driverClassName: org.postgresql.Driver
+            username: kestra
+            password: ${POSTGRES_PASSWORD:?Required}
+        kestra:
+          repository:
+            type: postgres
+          storage:
+            type: local
+            local:
+              base-path: "/app/storage"
+          queue:
+            type: postgres
+          tasks:
+            tmp-dir:
+              path: /tmp/kestra-wd/tmp
+          url: http://localhost:8080/
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+    networks:
+      - lab
+
+volumes:
+  postgres-data:
+  kestra-data:
+
+networks:
+  lab:
+    internal: true

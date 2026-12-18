@@ -1,0 +1,7 @@
+id: hardening_smoke_test
+namespace: ncs.security
+
+tasks:
+  - id: test_log
+    type: io.kestra.plugin.core.log.Log
+    message: "Hardening smoke test successful"
