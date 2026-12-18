@@ -1,0 +1,16 @@
+- rule: Shell Started In Kestra Lab
+  desc: Detect shell execution in lab containers
+  condition: >
+    spawned_process and
+    container and
+    container.name contains "kestra-cve-2026-34612" and
+    proc.name in (bash, sh, dash)
+  output: >
+    Shell detected in Kestra lab
+    container=%container.name
+    user=%user.name
+    process=%proc.name
+    parent=%proc.pname
+  priority: WARNING
+  tags: [kestra, runtime_security]
+
