@@ -1,0 +1,1 @@
+Dec 18 08:03:34 Kestra-Lab falco[663]: 08:03:34.163942301: Warning Shell detected in Kestra lab container=kestra-cve-2026-34612-baseline-postgres-1 user=root process=sh parent=runc container_id=0af2ea194a2f container_name=kestra-cve-2026-34612-baseline-postgres-1 container_image_repository=postgres container_image_tag=18 k8s_pod_name=<NA> k8s_ns_name=<NA>

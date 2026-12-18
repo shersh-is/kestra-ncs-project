@@ -1,0 +1,4 @@
+NAME                                           IMAGE                  COMMAND                  SERVICE        CREATED         STATUS                     PORTS
+kestra-cve-2026-34612-patched-kestra-1         kestra/kestra:v1.3.7   "docker-entrypoint.s…"   kestra         4 minutes ago   Up 4 minutes               
+kestra-cve-2026-34612-patched-postgres-1       postgres:18            "docker-entrypoint.s…"   postgres       4 minutes ago   Up 4 minutes (healthy)     5432/tcp
+kestra-cve-2026-34612-patched-storage-init-1   kestra/kestra:v1.3.7   "/bin/sh -c 'chown 1…"   storage-init   4 minutes ago   Exited (0) 4 minutes ago   
