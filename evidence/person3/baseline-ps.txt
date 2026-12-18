@@ -1,0 +1,3 @@
+NAME                                        IMAGE                  COMMAND                  SERVICE    CREATED         STATUS                   PORTS
+kestra-cve-2026-34612-baseline-kestra-1     kestra/kestra:v1.3.6   "docker-entrypoint.s…"   kestra     9 minutes ago   Up 9 minutes             8080-8081/tcp
+kestra-cve-2026-34612-baseline-postgres-1   postgres:18            "docker-entrypoint.s…"   postgres   9 minutes ago   Up 9 minutes (healthy)   5432/tcp
